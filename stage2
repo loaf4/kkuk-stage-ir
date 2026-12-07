@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+bin=${STAGE2_BIN:-$root/build/stage2}
+if [ ! -x "$bin" ]; then
+  make -C "$root" --no-print-directory -s all >&2
+fi
+exec "$bin" "$@"
