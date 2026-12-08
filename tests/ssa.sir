@@ -1,0 +1,31 @@
+stella-ir 1 cfg "stella-ir-base-v1";
+export @main;
+function @main(%first: bool, %second: bool, %n: i64) -> i64 {
+  locals (%total: i64, %i: i64, %more: bool);
+  entry ^start;
+^start:
+  branch %first, ^a, ^choose;
+^choose:
+  branch %second, ^b, ^c;
+^a:
+  [%total: i64] = copy(10);
+  jump ^join;
+^b:
+  [%total: i64] = copy(20);
+  jump ^join;
+^c:
+  [%total: i64] = copy(30);
+  jump ^join;
+^join:
+  [%i: i64] = copy(0);
+  jump ^head;
+^head:
+  [%more: bool] = lt(%i, %n);
+  branch %more, ^body, ^done;
+^body:
+  [%total: i64] = add(%total, 1);
+  [%i: i64] = add(%i, 1);
+  jump ^head;
+^done:
+  return %total;
+}

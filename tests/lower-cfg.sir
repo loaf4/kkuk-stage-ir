@@ -1,0 +1,19 @@
+stella-ir 1 ssa "stella-ir-base-v1";
+export @main;
+function @main(%x: i64, %y: i64, %n: i64, %keep_going: bool) -> i64 {
+  entry ^start;
+^start:
+  jump ^head;
+^head:
+  %a: i64 = phi { ^start: %x, ^latch: %b };
+  %b: i64 = phi { ^start: %y, ^latch: %a };
+  %i: i64 = phi { ^start: 0, ^latch: %next };
+  [%more: bool] = lt(%i, %n);
+  branch %more, ^latch, ^done;
+^latch:
+  [%next: i64] = add(%i, 1);
+  branch %keep_going, ^head, ^done;
+^done:
+  [%difference: i64] = sub(%a, %b);
+  return %difference;
+}

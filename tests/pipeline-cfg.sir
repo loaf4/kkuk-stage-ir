@@ -1,0 +1,16 @@
+stella-ir 1 cfg "stella-ir-base-v1";
+export @main;
+function @main(%x: i64) -> i64 {
+  locals (%a: i64, %b: i64, %unused: i64, %answer: i64);
+  entry ^start;
+^start:
+  [%a: i64] = add(%x, 1);
+  branch true, ^work, ^dead;
+^work:
+  [%b: i64] = add(%x, 1);
+  [%unused: i64] = mul(%x, 9);
+  [%answer: i64] = add(%a, %b);
+  return %answer;
+^dead:
+  fail "wrong-branch";
+}

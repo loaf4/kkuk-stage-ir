@@ -1,0 +1,24 @@
+stella-ir 1 ssa "stella-ir-base-v1";
+export @main;
+export @zero;
+function @main() -> i64 {
+  entry ^start;
+^start:
+  [%wrapped: i64] = add(9223372036854775807, 1);
+  [%min_div: i64] = div(-9223372036854775808, -1);
+  [%min_rem: i64] = rem(-9223372036854775808, -1);
+  [%negative_div: i64] = div(-7, 3);
+  [%negative_rem: i64] = rem(-7, 3);
+  [] = runtime "trace.emit"(%wrapped) {"label":"wrap"};
+  [] = runtime "trace.emit"(%min_div) {"label":"min-div"};
+  [] = runtime "trace.emit"(%min_rem) {"label":"min-rem"};
+  [] = runtime "trace.emit"(%negative_div) {"label":"div"};
+  return %negative_rem;
+}
+
+function @zero() -> i64 {
+  entry ^start;
+^start:
+  [%unused: i64] = rem(7, 0);
+  return 42;
+}

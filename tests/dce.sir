@@ -1,0 +1,31 @@
+stella-ir 1 ssa "stella-ir-base-v1";
+export @main;
+function @main(%n: i64, %d: i64) -> i64 {
+  entry ^start;
+^start:
+  [%safe_div: i64] = div(%n, 2);
+  [%safe_rem: i64] = rem(%n, -1);
+  [%may_trap: i64] = div(%n, %d);
+  jump ^head;
+^head:
+  %i: i64 = phi { ^start: 0, ^body: %next };
+  %dead: i64 = phi { ^start: 10, ^body: %dead_next };
+  [%more: bool] = lt(%i, %n);
+  branch %more, ^body, ^done;
+^body:
+  [%dead_next: i64] = add(%dead, 1);
+  [%next: i64] = add(%i, 1);
+  jump ^head;
+^done:
+  [%value: i64] = mul(%i, 2);
+  [] = runtime "trace.emit"(%value) {"label":"doubled"};
+  [%ignored: i64] = call @observe(%i);
+  return %i;
+}
+
+function @observe(%x: i64) -> i64 {
+  entry ^start;
+^start:
+  [] = runtime "trace.emit"(%x) {"label":"called"};
+  return %x;
+}
